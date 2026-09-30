@@ -1,0 +1,14 @@
+# Datasets, checkpoints and run outputs
+data/
+checkpoints/
+exps/
+wandb/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,15 @@
+# Tested with Python 3.10 and torch 2.9.1 (CUDA 12.8). Install torch for your CUDA version first, e.g.
+#   pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cu128
+numpy==2.2.6
+scipy==1.15.2
+PyYAML==6.0.3
+tqdm
+matplotlib
+datasets==5.0.0
+huggingface_hub
+psutil
+requests
+Pillow
+wandb
+# FNO implementation at the commit used for the surrogates
+neuraloperator @ git+https://github.com/neuraloperator/neuraloperator.git@98cd305099f4a2b232ed85773984f3e5991f9b1a

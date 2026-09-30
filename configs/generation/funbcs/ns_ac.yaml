@@ -1,0 +1,57 @@
+# FunBCS in accuracy mode (FunBCS-AC in Table 1), Navier-Stokes.
+outdir: exps
+name: funbcs-ac-ns
+
+# 100 test samples, observed at 500 random points of the solution field (about 3 % of the 128 x 128 grid)
+task: inverse
+dataset: ns-nonbounded
+data_path: data/DiffPDE/ns-nonbounded_test_hf
+data_offset: null
+resolution: 128
+max_size: 100
+batch_size: 25
+seed: 1849989720  # also fixes the observation points, which are drawn anew for every batch
+
+# Pretrained diffusion prior and neural operator surrogate (see README)
+pkl_path: checkpoints/ns-nonbounded/prior.pkl
+surrogate_path: checkpoints/ns-nonbounded/fno_pad.pth
+surrogate_config:
+  n_modes: [64, 64]
+  in_channels: 1
+  out_channels: 1
+  hidden_channels: 64
+  n_layers: 4
+init_latents: rbf
+rbf_scale: 0.05  # the Gaussian random field noise the prior was trained with
+
+observation:
+  - type: sparse
+    loss_type: l1
+    known_indices: [500, 500]  # points per channel (coefficient, solution); only the solution is used
+    normalize: true
+
+guidance:
+  type: funbcs
+  surrogate_type: fno_pad
+  funbcs:
+    num_steps: 80  # K, steps per noise level of the uniform allocation
+    lr: 0.03  # Adam learning rate
+    weights: [0.0, 1.0]  # observation-loss weight per channel (coefficient, solution)
+    schedule:  # scheduling function (generation/scheduler.py)
+      sigma_low: 0.0  # 0 = no lower edge
+      sigma_high: 0.144
+      beta: 2.0
+      k_min: 10
+      budget: accuracy  # M = N K = 800
+      tau: 0.7  # used by the efficiency mode only
+  annealing:  # N = 10 noise levels
+    num_steps: 10
+    sigma_max: 10
+    sigma_min: 0.01
+    sigma_final: 0
+    rho: 7
+
+n_plots: 4
+n_process_steps: 10
+plot_spectral_energy: true
+wandb: false

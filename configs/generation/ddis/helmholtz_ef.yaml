@@ -1,0 +1,66 @@
+# DDIS with the scheduling function in efficiency mode (Appendix F.3), Helmholtz.
+outdir: exps
+name: ddis-ef-helmholtz
+
+# 100 test samples, observed at 500 random points of the solution field (about 3 % of the 128 x 128 grid)
+task: inverse
+dataset: helmholtz
+data_path: data/DiffPDE/helmholtz_test_hf
+data_offset: null
+resolution: 128
+max_size: 100
+batch_size: 25
+seed: 2022862047  # also fixes the observation points, which are drawn anew for every batch
+
+# Pretrained diffusion prior and neural operator surrogate (see README)
+pkl_path: checkpoints/helmholtz/prior.pkl
+surrogate_path: checkpoints/helmholtz/fno_pad.pth
+surrogate_config:
+  n_modes: [64, 64]
+  in_channels: 1
+  out_channels: 1
+  hidden_channels: 64
+  n_layers: 4
+init_latents: rbf
+rbf_scale: 0.05  # the Gaussian random field noise the prior was trained with
+
+observation:
+  - type: sparse
+    loss_type: l1
+    known_indices: [500, 500]  # points per channel (coefficient, solution); only the solution is used
+    normalize: true
+
+guidance:
+  type: daps
+  surrogate_type: fno_pad
+  annealing:  # 100 noise levels
+    num_steps: 100
+    sigma_max: 10
+    sigma_min: 0.01
+    sigma_final: 0
+    rho: 7
+  diffusion:  # probability-flow ODE solve at every noise level
+    num_steps: 5
+    sigma_min: 0.001
+    sigma_final: 0
+    rho: 7
+  langevin:
+    num_steps: 20  # K, Langevin steps per noise level of the uniform allocation
+    lr: 0.0001
+    lr_min_ratio: 0.01
+    lr_rho: 1
+    eta: 0.1
+    tau: 0.001
+    weights: [0, 10]  # likelihood weight per channel (coefficient, solution)
+    schedule:  # scheduling function (generation/scheduler.py)
+      sigma_low: 0.0  # 0 = no lower edge
+      sigma_high: 0.335
+      beta: 2.0
+      k_min: 2
+      budget: efficiency  # M = M*, resolved from the window
+      tau: 0.7  # used by the efficiency mode only
+
+n_plots: 4
+n_process_steps: 10
+plot_spectral_energy: true
+wandb: false
