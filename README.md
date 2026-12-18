@@ -1,4 +1,4 @@
-<h1 align="center">Backward-Consistent Diffusion Sampling for Sparsely Observed PDE Inverse Problems [ICLR 2027]</h1> 
+<h1 align="center">[ICLR 2027] Backward-Consistent Diffusion Sampling for Sparsely Observed PDE Inverse Problems</h1> 
 
 <p align="center">
   <a href="https://yidapan.org/">Yidan Pan</a><sup>1,†</sup>·
